@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>[[${pageHeading}]]</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+</head>
+<body>
+<div class="container-fluid ">
+
+    <div class="text-center" style="margin-top:110px">
+        <h2>[[${pageHeading}]]</h2>
+    </div>
+
+
+    <form th:action="@{/customers/save}" method="post" th:object="${customer}" style="max-width:500px; margin:0 auto; background-color: rgb(196, 223, 223); color: rgb(240,240,240); color:black;" >
+        <input type="hidden" th:field="*{id}" />
+        <div class="border border-secondary rounded p-3" style="margin-top:40px">
+
+            <div class="form-group row">
+                <label class="col-sm-4 col-form-label">First Name : </label>
+                <div class="col-sm-8">
+                    <input type="text" th:field="*{firstName}" class="form-control" maxlength="50" minlength="2" placeholder="Enter first name" required/>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-4 col-form-label">Last Name : </label>
+                <div class="col-sm-8">
+                    <input type="text" th:field="*{lastName}" class="form-control" minlength="1" maxlength="45" placeholder="Enter last name" required />
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-4 col-form-label">Age : </label>
+                <div class="col-sm-8">
+                    <input type="tel" th:field="*{age}"  class="form-control" min="15" maxlength="90"  placeholder="Enter your age" required/>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-4 col-form-label">Contact Number : </label>
+                <div class="col-sm-8">
+                    <input type="tel" th:field="*{contactNumber}" pattern="[0-9]{10}" class="form-control"
+                           maxlength="10" minlength="10" placeholder="Enter contact number" required />
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary m-2">Save</button>
+                <button type="button" class="btn btn-secondary m-2" ONCLICK="cancelForm()">Cancel</button>
+            </div>
+
+        </div>
+    </form>
+</div>
+<script type="text/javascript">
+    function cancelForm(){
+      window.location="[[@{/customers}]]";
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Customer</title>
+    <link rel="stylesheet" type="text/css" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    </head>
+<body>
+<div class="container-fluid text-center" >
+    <div style="margin-top:10px"><h2>Manage Customer</h2></div>
+    <div class="m-2">
+        <a class="btn btn-success" th:href="@{/customers/new}">Add New Customer</a>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success text-center">
+        [[${message}]]
+    </div>
+
+
+    <div class="d-flex justify-content-end mb-2">
+        <input id="filter" type="text" class="form-control w-auto" style="width: 250px;" name="filter" placeholder="Search..." th:value="${filter}" onchange="onChange()">
+    </div>
+
+
+
+
+    <div>
+        <table class="table table-bordered">
+            <thead style="background-color: rgb(196, 223, 223); color: rgb(240,240,240); color:black;">
+            <tr>
+                <th>S.No</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Age</th>
+                <th>Contact Number</th>
+                <th>Action</th>
+            </tr>
+
+
+            <tr>
+                <form th:action="@{/customers}" method="get" class="row g-2 mb-3">
+                    <td></td>
+                    <td><input id="firstName" type="text" class="form-control" name="firstName" placeholder="First Name.." style="color:black;" th:value="${firstName}" onchange="onChange()"></td>
+                    <td><input id="lastName" type="text" class="form-control" name="lastName" placeholder="Last Name.." style="color:black;" th:value="${lastName}" onchange="onChange()"></td>
+                    <td><input id="age" type="text" class="form-control" name="age" placeholder="Age.." style="color:black;" th:value="${age}" onchange="onChange()"></td>
+                    <td><input id="contactNumber" type="text" class="form-control" name="contactNumber" placeholder="Contact Number.." style="color:black;"  th:value="${contactNumber}" onchange="onChange()"></td>
+                    <td>
+                        <button type="submit" class="btn btn-success btn-sm">Search</button>
+                    </td>
+                </form>
+            </tr>
+            </thead>
+
+            <tbody th:each="customer, stat : ${listCustomers}">
+            <tr th:style="${stat.even}? 'background-color:rgb(227, 244, 244)' : 'background-color:rgb(210, 233, 233)'">
+                <td th:text="${(currentPage - 1) * pageSize + stat.index + 1}"></td>
+                <td th:text="${customer.firstName}"></td>
+                <td th:text="${customer.lastName}"></td>
+                <td th:text="${customer.age}"></td>
+                <td th:text="${customer.contactNumber}"></td>
+                <td>
+                    <a class="btn btn-primary btn-sm" th:href="@{'/customers/edit/' + ${customer.id}}" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a class="btn btn-danger btn-sm" th:href="@{'/customers/delete/' + ${customer.id}}" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+    <div class="center">
+        <nav >
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${currentPage==1}? 'active'">
+                    <a class="page-link" th:href="@{/customers(page=1,pageSize=${pageSize},firstName=${firstName},lastName=${lastName},age=${age},contactNumber=${contactNumber},filter=${filter})}">First Page</a>
+                </li>
+
+
+                <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/customers(page=${currentPage - 1 > 1 ? currentPage - 1 : 1},pageSize=${pageSize},firstName=${firstName},lastName=${lastName},age=${age},contactNumber=${contactNumber},filter=${filter})}">‹ Prev</a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage == i} ? 'active'" th:each="i:${#numbers.sequence(currentPage - 2 > 1 ? currentPage - 2 : 1,currentPage + 1 <= totalPages ? currentPage + 1 : totalPages)}">
+                    <a class="page-link" th:href="@{/customers(page=${i},pageSize=${pageSize},firstName=${firstName},lastName=${lastName},age=${age},contactNumber=${contactNumber},filter=${filter})}" th:text="${i}"></a>
+                </li>
+
+
+
+                <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                    <a class="page-link" th:href="@{/customers(page=${currentPage + 1 <=totalPages ? currentPage + 1 : totalPages},pageSize=${pageSize},firstName=${firstName},lastName=${lastName},age=${age},contactNumber=${contactNumber},filter=${filter})}"> Next ›</a>
+                </li>
+
+
+                <li class="page-item" th:classappend="${currentPage==totalPages}? 'active'">
+                    <a class="page-link" th:href="@{/customers(page=${totalPages },pageSize=${pageSize},firstName=${firstName},lastName=${lastName},age=${age},contactNumber=${contactNumber},filter=${filter})}">Last Page</a>
+                </li>
+                <select id="pageSize" class="form-control ml-2" style="width:100px" onchange="onChange()">
+                    <option value="8" th:selected="${pageSize == 8}">8</option>
+                    <option value="10" th:selected="${pageSize == 10}">10</option>
+                    <option value="15" th:selected="${pageSize == 15}">15</option>
+                    <option value="20" th:selected="${pageSize == 20}">20</option>
+
+                </select>
+
+            </ul>
+
+        </nav>
+        </div>
+
+
+</div>
+<script th:inline="javascript">
+    function onChange() {
+     const params = new URLSearchParams({ page: 1 });
+
+     const fields = ["filter", "firstName", "lastName", "age", "contactNumber", "pageSize"];
+
+     fields.forEach(id => {
+         const value = document.getElementById(id)?.value;
+         if (value) params.set(id, value);
+     });
+
+     window.location.href = "/customers?" + params.toString();
+ }
+
+
+</script>
+
+</body>
+</html>
