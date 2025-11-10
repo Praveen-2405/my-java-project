@@ -21,6 +21,13 @@ public class CustomerService {
     }
 
     public Page<Customer> searchCustomers( String filter,String firstName, String lastName, Integer age, String contactNumber,Pageable pageable){
+        if ((filter == null || filter.isEmpty()) &&
+                (firstName == null || firstName.isEmpty()) &&
+                (lastName == null || lastName.isEmpty()) &&
+                age == null &&
+                (contactNumber == null || contactNumber.isEmpty())) {
+            return listAll(pageable.getPageNumber(), pageable.getPageSize());
+        }
         return customerRepository.searchCustomers(filter,firstName,lastName,age,contactNumber,pageable);
     }
 

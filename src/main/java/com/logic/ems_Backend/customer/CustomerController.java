@@ -25,7 +25,7 @@ public class CustomerController {
                                    @RequestParam(value = "age", required = false) Integer age,
                                    @RequestParam(value = "contactNumber", required = false) String contactNumber, Model model){
 
-         Pageable pageable= PageRequest.of(page,pageSize);
+         Pageable pageable= PageRequest.of(page-1,pageSize);
          Page<Customer> customerPage= customerService.searchCustomers(filter,firstName,lastName,age,contactNumber,pageable);
          model.addAttribute("filter",filter);
          model.addAttribute("firstName",firstName);
@@ -35,7 +35,7 @@ public class CustomerController {
 
         model.addAttribute("listCustomers",customerPage);
         model.addAttribute("currentPage",page);
-        model.addAttribute("totalPages",(int) customerPage.getTotalElements() / pageSize);
+        model.addAttribute("totalPages", customerPage.getTotalPages());
         model.addAttribute("pageSize",pageSize);
 
 
